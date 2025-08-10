@@ -32,7 +32,7 @@ def get_aws_client(service_name, region_name='us-east-1'):
         return None
 
 def cloud_section(sub_choice=None):
-    st.markdown('<h1 class="section-header">☁️ AWS Cloud Management</h1>', unsafe_allow_html=True)
+    st.markdown('<h1 class="section-header">AWS Cloud Management</h1>', unsafe_allow_html=True)
     
     # AWS Configuration
     st.subheader("🔧 AWS Configuration")
@@ -52,21 +52,21 @@ def cloud_section(sub_choice=None):
         'us-east-1', 'us-west-2', 'eu-west-1', 'ap-southeast-1', 'ap-northeast-1'
     ])
     
-    if st.button("🔗 Test AWS Connection"):
+    if st.button("Test AWS Connection"):
         ec2_client = get_aws_client('ec2', region)
         if ec2_client:
             try:
                 response = ec2_client.describe_regions()
-                st.success("✅ AWS connection successful!")
+                st.success("AWS connection successful!")
                 st.session_state.aws_region = region
             except Exception as e:
-                st.error(f"❌ AWS connection failed: {e}")
+                st.error(f"AWS connection failed: {e}")
         else:
-            st.error("❌ Failed to create AWS client")
+            st.error("Failed to create AWS client")
     
-    if sub_choice == "🚀 AWS EC2":
+    if sub_choice == "AWS EC2":
         ec2_section(region)
-    elif sub_choice == "📦 S3 Buckets":
+    elif sub_choice == "S3 Buckets":
         s3_section(region)
     elif sub_choice == "🔐 IAM Roles":
         iam_section(region)

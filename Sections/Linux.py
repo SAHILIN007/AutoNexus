@@ -3,14 +3,101 @@ import subprocess
 import paramiko
 from typing import Optional, Tuple
 
-# --- Add background image and overlay CSS for UI/UX consistency ---
+# --- Enhanced CSS styling for UI/UX consistency ---
 st.markdown("""
 <style>
+/* Enhanced styling that works with main app themes */
 body, .stApp {
-    background-image: linear-gradient(rgba(30,30,30,0.85), rgba(30,30,30,0.85)), url('https://images.unsplash.com/photo-1465101046530-73398c7f28ca?auto=format&fit=crop&w=1500&q=80');
-    background-size: cover;
-    background-attachment: fixed;
-    background-position: center;
+    background-color: transparent;
+}
+
+/* Improve text visibility throughout the app */
+.stMarkdown, .stText, .stWrite, p, div, span, label {
+    color: inherit;
+}
+
+/* Make form inputs more visible and theme-aware */
+.stTextInput > div > div > input, .stTextArea > div > div > textarea {
+    background: linear-gradient(135deg, #FFFFFF 0%, #F8F9FA 100%) !important;
+    color: #2C3E50 !important;
+    border: 2px solid #3498DB !important;
+    border-radius: 8px !important;
+    box-shadow: 0 2px 10px rgba(52,152,219,0.2);
+}
+
+/* Make selectboxes more visible */
+.stSelectbox > div > div > div {
+    background: linear-gradient(135deg, #FFFFFF 0%, #F8F9FA 100%) !important;
+    color: #2C3E50 !important;
+    border-radius: 8px !important;
+}
+
+/* Make headers more visible */
+h1, h2, h3, h4, h5, h6 {
+    color: inherit;
+}
+
+/* Improve button visibility with enhanced styling */
+.stButton > button {
+    background: linear-gradient(135deg, #3498DB 0%, #2980B9 100%) !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    padding: 0.5rem 1.2rem !important;
+    transition: all 0.3s ease-in-out;
+    box-shadow: 0 4px 15px rgba(52,152,219,0.3);
+}
+
+.stButton > button:hover {
+    background: linear-gradient(135deg, #2980B9 0%, #1F5F8B 100%) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(52,152,219,0.4);
+}
+
+/* Enhanced form styling */
+.stForm {
+    background: rgba(255,255,255,0.05);
+    padding: 1.5rem;
+    border-radius: 12px;
+    border: 1px solid rgba(52,152,219,0.3);
+    margin: 1rem 0;
+}
+
+/* Success and error messages */
+.stSuccess, .stError {
+    border-radius: 8px;
+    padding: 1rem;
+    margin: 1rem 0;
+    border-left: 4px solid;
+}
+
+.stSuccess {
+    border-left-color: #27AE60;
+    background: rgba(39,174,96,0.1);
+}
+
+.stError {
+    border-left-color: #E74C3C;
+    background: rgba(231,76,60,0.1);
+}
+
+/* SSH connection status styling */
+.ssh-status {
+    padding: 1rem;
+    border-radius: 10px;
+    margin: 1rem 0;
+    border-left: 4px solid;
+}
+
+.ssh-connected {
+    border-left-color: #27AE60;
+    background: rgba(39,174,96,0.1);
+}
+
+.ssh-disconnected {
+    border-left-color: #E74C3C;
+    background: rgba(231,76,60,0.1);
 }
 </style>
 """, unsafe_allow_html=True)
@@ -40,30 +127,84 @@ def linux_section():
         if "linux_ssh_connected" not in st.session_state:
             st.session_state.linux_ssh_connected = False
 
-        if st.button("🔌 Connect via SSH (Linux)"):
-            try:
-                client = paramiko.SSHClient()
-                client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-                client.connect(hostname=host, port=int(port), username=username, password=password, timeout=10)
-                st.session_state.linux_ssh_client = client
-                st.session_state.linux_ssh_connected = True
-                st.success("✅ SSH Connection Established Successfully!")
-            except Exception as e:
-                st.session_state.linux_ssh_connected = False
-                st.session_state.linux_ssh_client = None
-                st.error(f"❌ Connection Failed: {e}")
+        if st.button("Connect via SSH (Linux)"):
+            if not host or not username or not password:
+                st.error("Please fill in all required fields: Host, Username, and Password")
+            else:
+                try:
+                    client = paramiko.SSHClient()
+                    client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+                    
+                    # Test connection with better error handling
+                    st.info("Attempting to connect... Please wait.")
+                    
+                    client.connect(
+                        hostname=host, 
+                        port=int(port), 
+                        username=username, 
+                        password=password, 
+                        timeout=15,
+                        allow_agent=False,
+                        look_for_keys=False
+                    )
+                    
+                    # Test if connection is working
+                    stdin, stdout, stderr = client.exec_command("echo 'Connection test successful'", timeout=5)
+                    test_output = stdout.read().decode().strip()
+                    
+                    if test_output == "Connection test successful":
+                        st.session_state.linux_ssh_client = client
+                        st.session_state.linux_ssh_connected = True
+                        st.success("SSH Connection Established Successfully!")
+                        st.info(f"Connected to {host} as {username}")
+                    else:
+                        raise Exception("Connection test failed")
+                        
+                except paramiko.AuthenticationException:
+                    st.error("Authentication failed. Please check your username and password.")
+                    st.session_state.linux_ssh_connected = False
+                    st.session_state.linux_ssh_client = None
+                except paramiko.SSHException as e:
+                    st.error(f"SSH Error: {e}")
+                    st.session_state.linux_ssh_connected = False
+                    st.session_state.linux_ssh_client = None
+                except Exception as e:
+                    st.error(f"Connection Failed: {e}")
+                    st.info("Troubleshooting tips:")
+                    st.info("• Check if the host is reachable (ping the IP)")
+                    st.info("• Verify SSH service is running on the target machine")
+                    st.info("• Ensure username and password are correct")
+                    st.info("• Check if the port is correct (default: 22)")
+                    st.session_state.linux_ssh_connected = False
+                    st.session_state.linux_ssh_client = None
 
     if not st.session_state.linux_ssh_connected or st.session_state.linux_ssh_client is None:
         st.info("Please connect via SSH to automate Linux tasks.")
         return
 
-    st.success("SSH Connected! You can now automate Linux tasks with a prompt.")
+    # Add disconnect button
+    col1, col2 = st.columns([3, 1])
+    with col1:
+        st.success("SSH Connected! You can now automate Linux tasks with a prompt.")
+    with col2:
+        if st.button("Disconnect"):
+            try:
+                st.session_state.linux_ssh_client.close()
+                st.session_state.linux_ssh_client = None
+                st.session_state.linux_ssh_connected = False
+                st.success("Disconnected successfully!")
+                st.rerun()
+            except:
+                st.session_state.linux_ssh_client = None
+                st.session_state.linux_ssh_connected = False
+                st.rerun()
+    
     client = st.session_state.linux_ssh_client
 
     st.markdown("---")
-    st.subheader("🤖 Prompt-based Linux Automation (SSH)")
+    st.subheader("Prompt-based Linux Automation (SSH)")
     prompt = st.text_input("Describe your Linux task (e.g. 'create a folder test', 'list files', 'show disk usage', 'add user john', 'install package nginx', 'restart service ssh', 'extract tar.gz', etc.)", key="linux_ssh_prompt")
-    if st.button("🚀 Automate Linux Task") and prompt:
+    if st.button("Automate Linux Task") and prompt:
         import re
         command = None
         # Prompt-to-command mapping for all major Linux tasks
@@ -339,7 +480,8 @@ def linux_section():
                 st.code(output, language="bash")
         else:
             st.warning("Could not interpret the prompt. Please try a different description.")
-    if st.button("❌ Disconnect (Linux SSH)"):
+    
+    if st.button("Disconnect (Linux SSH)"):
         st.session_state.linux_ssh_client.close()
         st.session_state.linux_ssh_connected = False
-        st.success("🔌 Disconnected Successfully!")
+        st.success("Disconnected Successfully!")

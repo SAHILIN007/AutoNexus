@@ -5,14 +5,83 @@ import smtplib
 from twilio.rest import Client
 import tweepy
 
-# --- Add background image and overlay CSS for UI/UX consistency ---
+# --- Enhanced CSS styling for UI/UX consistency ---
 st.markdown("""
 <style>
+/* Enhanced styling that works with main app themes */
 body, .stApp {
-    background-image: linear-gradient(rgba(30,30,30,0.85), rgba(30,30,30,0.85)), url('https://images.unsplash.com/photo-1465101046530-73398c7f28ca?auto=format&fit=crop&w=1500&q=80');
-    background-size: cover;
-    background-attachment: fixed;
-    background-position: center;
+    background-color: transparent;
+}
+
+/* Improve text visibility throughout the app */
+.stMarkdown, .stText, .stWrite, p, div, span, label {
+    color: inherit;
+}
+
+/* Make form inputs more visible and theme-aware */
+.stTextInput > div > div > input, .stTextArea > div > div > textarea {
+    background: linear-gradient(135deg, #FFFFFF 0%, #F8F9FA 100%) !important;
+    color: #2C3E50 !important;
+    border: 2px solid #3498DB !important;
+    border-radius: 8px !important;
+    box-shadow: 0 2px 10px rgba(52,152,219,0.2);
+}
+
+/* Make selectboxes more visible */
+.stSelectbox > div > div > div {
+    background: linear-gradient(135deg, #FFFFFF 0%, #F8F9FA 100%) !important;
+    color: #2C3E50 !important;
+    border-radius: 8px !important;
+}
+
+/* Make headers more visible */
+h1, h2, h3, h4, h5, h6 {
+    color: inherit;
+}
+
+/* Improve button visibility with enhanced styling */
+.stButton > button {
+    background: linear-gradient(135deg, #3498DB 0%, #2980B9 100%) !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    padding: 0.5rem 1.2rem !important;
+    transition: all 0.3s ease-in-out;
+    box-shadow: 0 4px 15px rgba(52,152,219,0.3);
+}
+
+.stButton > button:hover {
+    background: linear-gradient(135deg, #2980B9 0%, #1F5F8B 100%) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(52,152,219,0.4);
+}
+
+/* Enhanced form styling */
+.stForm {
+    background: rgba(255,255,255,0.05);
+    padding: 1.5rem;
+    border-radius: 12px;
+    border: 1px solid rgba(52,152,219,0.3);
+    margin: 1rem 0;
+}
+
+/* Success and error messages */
+.stSuccess, .stError {
+    border-radius: 8px;
+    padding: 1rem;
+    margin: 1rem 0;
+    border-left: 4px solid;
+}
+
+.stSuccess {
+    border-left-color: #27AE60;
+    background: rgba(39,174,96,0.1);
+}
+
+.stError {
+    border-left-color: #E74C3C;
+    background: rgba(231,76,60,0.1);
 }
 </style>
 """, unsafe_allow_html=True)
@@ -20,7 +89,7 @@ body, .stApp {
 def python_automation_section(sub_choice=None):
     st.header(" Python Automation")
 
-    if sub_choice == "Send Whatsap msg":
+    if sub_choice == "Send WhatsApp Message":
         with st.form("send_whatsapp_form"):
             st.subheader("Send WhatsApp Message")
             phone = st.text_input("Enter phone number with country code (e.g. +919876543210)")
@@ -35,7 +104,7 @@ def python_automation_section(sub_choice=None):
                 except Exception as e:
                     st.error(f"Error: {e}")
 
-    elif sub_choice == "Send E-mail":
+    elif sub_choice == "Send Email":
         with st.form("send_email_form"):
             st.subheader("Send Email")
             sender = st.text_input("Sender Email")
@@ -58,7 +127,7 @@ def python_automation_section(sub_choice=None):
                 except Exception as e:
                     st.error(f"Error: {e}")
 
-    elif sub_choice == "Send Text msg":
+    elif sub_choice == "Send SMS":
         with st.form("send_sms_form"):
             st.subheader("Send SMS (Text Message)")
             st.warning("Requires Twilio account and credentials")
@@ -76,7 +145,7 @@ def python_automation_section(sub_choice=None):
                 except Exception as e:
                     st.error(f"Error: {e}")
 
-    elif sub_choice == "Make a Phone call":
+    elif sub_choice == "Make a Call":
         with st.form("make_call_form"):
             st.subheader("Make a Phone Call (Twilio)")
             st.warning("Requires Twilio account and verified phone number")
@@ -94,7 +163,7 @@ def python_automation_section(sub_choice=None):
                 except Exception as e:
                     st.error(f"Error: {e}")
 
-    elif sub_choice == "Post on Linkedin":
+    elif sub_choice == "Post on LinkedIn":
         with st.form("linkedin_form"):
             st.subheader("LinkedIn Posting (Manual)")
             st.info("LinkedIn API requires approval. For now, copy-paste content manually.")
@@ -104,7 +173,7 @@ def python_automation_section(sub_choice=None):
                 st.success("Here's your post:")
                 st.write(post)
 
-    elif sub_choice == "Post on Twitter":
+    elif sub_choice == "Post on X (Twitter)":
         with st.form("twitter_form"):
             st.subheader("Tweet Something")
             tweet = st.text_area("Compose your tweet")
@@ -120,7 +189,7 @@ def python_automation_section(sub_choice=None):
                     auth.set_access_token(access_token, access_secret)
                     api = tweepy.API(auth)
                     api.update_status(tweet)
-                    st.success("✅ Tweet posted!")
+                    st.success("Tweet posted!")
                 except Exception as e:
                     st.error(f"Error: {e}")
 
@@ -144,7 +213,7 @@ def python_automation_section(sub_choice=None):
                 st.info("Caption Preview:")
                 st.write(caption)
 
-    elif sub_choice == "Send watsap image":
+    elif sub_choice == "Send WhatsApp Image":
         with st.form("send_whatsapp_img"):
             st.subheader("Send WhatsApp Image")
             phone = st.text_input("Phone Number (with country code)")
@@ -160,5 +229,43 @@ def python_automation_section(sub_choice=None):
                 except Exception as e:
                     st.error(f"Error: {e}")
 
+    elif sub_choice == "Web Scraping":
+        with st.form("web_scraping_form"):
+            st.subheader("Web Scraping")
+            url = st.text_input("Enter URL to scrape")
+            submitted = st.form_submit_button("Scrape Website")
+            if submitted:
+                try:
+                    import requests
+                    from bs4 import BeautifulSoup
+                    response = requests.get(url)
+                    soup = BeautifulSoup(response.content, 'html.parser')
+                    st.success("Website scraped successfully!")
+                    st.write("Title:", soup.title.string if soup.title else "No title found")
+                    st.write("First 500 characters:", soup.get_text()[:500] + "...")
+                except Exception as e:
+                    st.error(f"Error: {e}")
+
+    elif sub_choice == "Take Screenshot":
+        with st.form("screenshot_form"):
+            st.subheader("Take Screenshot")
+            st.info("This feature requires additional setup. Use tools like pyautogui or selenium.")
+            st.write("For now, you can use:")
+            st.code("pip install pyautogui\npyautogui.screenshot('screenshot.png')")
+
+    elif sub_choice == "System Monitor":
+        with st.form("system_monitor_form"):
+            st.subheader("System Monitoring")
+            if st.form_submit_button("Get System Info"):
+                try:
+                    import psutil
+                    st.success("System Information:")
+                    st.write(f"CPU Usage: {psutil.cpu_percent()}%")
+                    st.write(f"Memory Usage: {psutil.virtual_memory().percent}%")
+                    st.write(f"Disk Usage: {psutil.disk_usage('/').percent}%")
+                except Exception as e:
+                    st.error(f"Error: {e}")
+
     else:
-        st.error("Unknown Python Task.")
+        st.error(f"Unknown Python Task: {sub_choice}")
+        st.info("Available tasks: Send WhatsApp msg, Send E-mail, Send Text msg, Make a Phone call, Post on LinkedIn, Post on Twitter, Post on Facebook, Post on Instagram, Send WhatsApp image, Web Scraping, Screenshot, System Monitor")

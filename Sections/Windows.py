@@ -124,13 +124,13 @@ def list_recently_modified(path, count=10):
 
 # --- Main Windows Section ---
 def windows_section():
-    st.header("🪟 Windows Assistant")
+    st.header("Windows Assistant")
     category = st.selectbox("Choose Category", [
-        "🗂️ File & Folder Management",
+        "File & Folder Management",
         # Add more categories here as you implement them
     ])
 
-    if category == "🗂️ File & Folder Management":
+    if category == "File & Folder Management":
         task = st.selectbox("Choose Task", [
             "View directory contents",
             "Create file/folder",

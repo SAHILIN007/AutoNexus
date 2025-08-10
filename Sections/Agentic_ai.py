@@ -6,9 +6,9 @@ import numpy as np
 from datetime import datetime
 import json
 import os
-from langchain.llms import OpenAI
-from langchain.chat_models import ChatOpenAI
-from langchain.schema import HumanMessage, SystemMessage
+from langchain_community.llms import OpenAI
+from langchain_community.chat_models import ChatOpenAI
+from langchain_core.messages import HumanMessage, SystemMessage
 import requests
 
 def log_command(command):
@@ -17,7 +17,7 @@ def log_command(command):
         f.write(f"{datetime.now()}: {command}\n")
 
 def agentic_ai_section(sub_choice=None):
-    st.markdown('<h1 class="section-header">🤖 Agentic AI Platform</h1>', unsafe_allow_html=True)
+    st.markdown('<h1 class="section-header">Agentic AI Platform</h1>', unsafe_allow_html=True)
     
     # AI Configuration
     st.subheader("🔧 AI Configuration")
@@ -40,19 +40,19 @@ def agentic_ai_section(sub_choice=None):
         "OpenAI GPT-4", "OpenAI GPT-3.5-turbo", "Gemini Pro", "Gemini Flash"
     ])
     
-    if sub_choice == "💬 Chatbot":
+    if sub_choice == "Chatbot":
         chatbot_section(ai_model)
-    elif sub_choice == "📄 Document Q&A":
+    elif sub_choice == "Document Q&A":
         document_qa_section(ai_model)
-    elif sub_choice == "📝 AI Summarizer":
+    elif sub_choice == "AI Summarizer":
         ai_summarizer_section(ai_model)
-    elif sub_choice == "🎯 Task Executor":
+    elif sub_choice == "Task Executor":
         task_executor_section(ai_model)
     else:
         st.info("Please select an AI feature from the sidebar.")
 
 def chatbot_section(ai_model):
-    st.subheader("💬 AI Chat Assistant")
+    st.subheader("AI Chat Assistant")
     
     # Initialize chat history
     if "messages" not in st.session_state:
@@ -72,7 +72,7 @@ def chatbot_section(ai_model):
         
         # Generate AI response
         with st.chat_message("assistant"):
-            with st.spinner("🤖 AI is thinking..."):
+            with st.spinner("AI is thinking..."):
                 try:
                     if "OpenAI" in ai_model:
                         if not st.session_state.get('openai_api_key'):
@@ -121,7 +121,7 @@ def chatbot_section(ai_model):
     # Chat controls
     col1, col2, col3 = st.columns(3)
     with col1:
-        if st.button("🗑️ Clear Chat"):
+        if st.button("Clear Chat"):
             st.session_state.messages = []
             st.rerun()
     
@@ -138,7 +138,7 @@ def chatbot_section(ai_model):
                 st.success("Chat saved!")
     
     with col3:
-        if st.button("📊 Chat Stats"):
+        if st.button("Chat Stats"):
             if st.session_state.messages:
                 user_messages = len([m for m in st.session_state.messages if m["role"] == "user"])
                 ai_messages = len([m for m in st.session_state.messages if m["role"] == "assistant"])
@@ -146,7 +146,7 @@ def chatbot_section(ai_model):
                 st.metric("AI Responses", ai_messages)
 
 def document_qa_section(ai_model):
-    st.subheader("📄 Document Q&A System")
+    st.subheader("Document Q&A System")
     
     # File upload
     uploaded_file = st.file_uploader(
@@ -166,11 +166,11 @@ def document_qa_section(ai_model):
                 document_content = ""
             
             if document_content:
-                st.success(f"✅ Document loaded: {uploaded_file.name}")
+                st.success(f"Document loaded: {uploaded_file.name}")
                 st.session_state.document_content = document_content
                 
                 # Show document preview
-                with st.expander("📄 Document Preview"):
+                with st.expander("Document Preview"):
                     st.text(document_content[:1000] + "..." if len(document_content) > 1000 else document_content)
                 
                 # Q&A interface
@@ -178,9 +178,9 @@ def document_qa_section(ai_model):
                 
                 question = st.text_input("Enter your question:", placeholder="What is the main topic of this document?")
                 
-                if st.button("🔍 Get Answer"):
+                if st.button("Get Answer"):
                     if question and st.session_state.get('document_content'):
-                        with st.spinner("🤖 Analyzing document..."):
+                        with st.spinner("Analyzing document..."):
                             try:
                                 # Create context-aware prompt
                                 context = st.session_state.document_content[:3000]  # Limit context size
@@ -219,7 +219,7 @@ Please provide a clear and accurate answer based only on the information in the 
                                 else:
                                     answer = "Model not configured properly."
                                 
-                                st.success("📄 Answer:")
+                                st.success("Answer:")
                                 st.write(answer)
                                 log_command(f"Document Q&A: Answered question about {uploaded_file.name}")
                                 
@@ -227,17 +227,17 @@ Please provide a clear and accurate answer based only on the information in the 
                                 st.error(f"Error generating answer: {e}")
                 
                 # Multiple questions
-                st.subheader("📋 Batch Questions")
+                st.subheader("Batch Questions")
                 questions_text = st.text_area(
                     "Enter multiple questions (one per line):",
                     placeholder="What is the main topic?\nWho is the author?\nWhat are the key points?"
                 )
                 
-                if st.button("🔍 Answer All Questions"):
+                if st.button("Answer All Questions"):
                     if questions_text and st.session_state.get('document_content'):
                         questions = [q.strip() for q in questions_text.split('\n') if q.strip()]
                         
-                        with st.spinner(f"🤖 Answering {len(questions)} questions..."):
+                        with st.spinner(f"Answering {len(questions)} questions..."):
                             for i, question in enumerate(questions, 1):
                                 st.write(f"**Q{i}: {question}**")
                                 
@@ -272,12 +272,12 @@ Please provide a clear and accurate answer based only on the information in the 
             st.error(f"Error reading document: {e}")
 
 def ai_summarizer_section(ai_model):
-    st.subheader("📝 AI Text Summarizer")
+    st.subheader("AI Text Summarizer")
     
     # Input method selection
-    input_method = st.radio("Choose input method:", ["📝 Text Input", "📄 File Upload"])
+    input_method = st.radio("Choose input method:", ["Text Input", "File Upload"])
     
-    if input_method == "📝 Text Input":
+    if input_method == "Text Input":
         text_content = st.text_area(
             "Enter text to summarize:",
             height=200,
@@ -292,7 +292,7 @@ def ai_summarizer_section(ai_model):
             try:
                 text_content = str(uploaded_file.read(), "utf-8")
                 st.session_state.text_to_summarize = text_content
-                st.success(f"✅ File loaded: {uploaded_file.name}")
+                st.success(f"File loaded: {uploaded_file.name}")
             except Exception as e:
                 st.error(f"Error reading file: {e}")
     
@@ -311,10 +311,10 @@ def ai_summarizer_section(ai_model):
             ])
             include_quotes = st.checkbox("Include Key Quotes")
         
-        if st.button("📝 Generate Summary"):
+        if st.button("Generate Summary"):
             text = st.session_state.text_to_summarize
             
-            with st.spinner("🤖 Generating summary..."):
+            with st.spinner("Generating summary..."):
                 try:
                     # Create summarization prompt
                     length_map = {"Short": "100 words", "Medium": "200 words", "Long": "300 words"}
@@ -359,7 +359,7 @@ Please provide a clear, well-structured summary."""
                     else:
                         summary = "Model not configured properly."
                     
-                    st.success("📝 Summary Generated:")
+                    st.success("Summary Generated:")
                     st.write(summary)
                     
                     # Summary statistics
@@ -378,15 +378,15 @@ Please provide a clear, well-structured summary."""
                     st.error(f"Error generating summary: {e}")
 
 def task_executor_section(ai_model):
-    st.subheader("🎯 AI Task Executor")
+    st.subheader("AI Task Executor")
     
     # Task categories
     task_category = st.selectbox("Select Task Category:", [
-        "📊 Data Analysis", "📝 Content Creation", "🔍 Research Assistant", "💻 Code Generation", "📈 Business Analysis"
+        "Data Analysis", "Content Creation", "Research Assistant", "Code Generation", "Business Analysis"
     ])
     
-    if task_category == "📊 Data Analysis":
-        st.subheader("📊 AI Data Analysis")
+    if task_category == "Data Analysis":
+        st.subheader("AI Data Analysis")
         
         # Data input
         data_input = st.text_area(
@@ -398,9 +398,9 @@ def task_executor_section(ai_model):
             "Descriptive Statistics", "Trend Analysis", "Correlation Analysis", "Outlier Detection", "Pattern Recognition"
         ])
         
-        if st.button("🔍 Analyze Data"):
+        if st.button("Analyze Data"):
             if data_input:
-                with st.spinner("🤖 Analyzing data..."):
+                with st.spinner("Analyzing data..."):
                     try:
                         prompt = f"""You are a data analyst. Please perform {analysis_type} on the following data:
 
@@ -439,15 +439,15 @@ Format your response clearly with sections."""
                         else:
                             analysis = "Model not configured properly."
                         
-                        st.success("📊 Analysis Results:")
+                        st.success("Analysis Results:")
                         st.write(analysis)
                         log_command(f"AI Task: Performed {analysis_type} using {ai_model}")
                         
                     except Exception as e:
                         st.error(f"Error performing analysis: {e}")
     
-    elif task_category == "📝 Content Creation":
-        st.subheader("📝 AI Content Creator")
+    elif task_category == "Content Creation":
+        st.subheader("AI Content Creator")
         
         content_type = st.selectbox("Content Type:", [
             "Blog Post", "Email", "Social Media Post", "Report", "Creative Story", "Technical Documentation"
@@ -457,9 +457,9 @@ Format your response clearly with sections."""
         tone = st.selectbox("Tone:", ["Professional", "Casual", "Academic", "Creative", "Technical"])
         length = st.selectbox("Length:", ["Short", "Medium", "Long"])
         
-        if st.button("✍️ Generate Content"):
+        if st.button("Generate Content"):
             if topic:
-                with st.spinner("🤖 Creating content..."):
+                with st.spinner("Creating content..."):
                     try:
                         prompt = f"""Create a {content_type.lower()} about "{topic}".
 
@@ -496,15 +496,15 @@ Please provide well-structured, high-quality content."""
                         else:
                             content = "Model not configured properly."
                         
-                        st.success("📝 Generated Content:")
+                        st.success("Generated Content:")
                         st.write(content)
                         log_command(f"AI Task: Generated {content_type} about {topic} using {ai_model}")
                         
                     except Exception as e:
                         st.error(f"Error generating content: {e}")
     
-    elif task_category == "💻 Code Generation":
-        st.subheader("💻 AI Code Generator")
+    elif task_category == "Code Generation":
+        st.subheader("AI Code Generator")
         
         programming_language = st.selectbox("Programming Language:", [
             "Python", "JavaScript", "Java", "C++", "SQL", "HTML/CSS", "React", "Node.js"
@@ -515,9 +515,9 @@ Please provide well-structured, high-quality content."""
             placeholder="Create a function that...\nBuild a web app that...\nWrite a script that..."
         )
         
-        if st.button("💻 Generate Code"):
+        if st.button("Generate Code"):
             if code_task:
-                with st.spinner("🤖 Generating code..."):
+                with st.spinner("Generating code..."):
                     try:
                         prompt = f"""Write {programming_language} code for the following task:
 
@@ -556,7 +556,7 @@ Make sure the code is production-ready and follows best practices."""
                         else:
                             code = "Model not configured properly."
                         
-                        st.success("💻 Generated Code:")
+                        st.success("Generated Code:")
                         st.code(code, language=programming_language.lower())
                         log_command(f"AI Task: Generated {programming_language} code using {ai_model}")
                         
@@ -564,11 +564,11 @@ Make sure the code is production-ready and follows best practices."""
                         st.error(f"Error generating code: {e}")
     
     else:
-        st.info(f"{task_category} features coming soon! 🚧")
+        st.info(f"{task_category} features coming soon!")
 
 # Legacy chatbot options (keeping for backward compatibility)
 def legacy_chatbot_section():
-    st.subheader("🤖 Legacy Chatbot Options")
+    st.subheader("Legacy Chatbot Options")
     
     chatbot_option = st.selectbox("Select Chatbot Version", [
         "Chatbot 1 - Gemini Finance Bot",

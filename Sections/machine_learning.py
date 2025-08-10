@@ -40,16 +40,17 @@ def machine_learning_section():
     st.markdown('<h1 class="section-header">🧠 Machine Learning Platform</h1>', unsafe_allow_html=True)
     
     # Create tabs for different ML tasks
-    tab1, tab2, tab3, tab4, tab5 = st.tabs([
-        "📁 Data Upload & Analysis", 
-        "🔧 Data Preprocessing", 
-        "🤖 Model Training", 
-        "🎯 Predictions", 
-        "📊 Model Evaluation"
+    tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
+        "Data Upload & Analysis", 
+        "Data Preprocessing", 
+        "Model Training", 
+        "Predictions", 
+        "Model Evaluation",
+        "🚢 Titanic Survival"
     ])
     
     with tab1:
-        st.subheader("📁 Upload Your Dataset")
+        st.subheader("Upload Your Dataset")
         
         uploaded_file = st.file_uploader(
             "Choose a CSV file", 
@@ -60,18 +61,18 @@ def machine_learning_section():
         if uploaded_file is not None:
             try:
                 df = pd.read_csv(uploaded_file)
-                st.success(f"✅ Dataset loaded successfully! Shape: {df.shape}")
+                st.success(f"Dataset loaded successfully! Shape: {df.shape}")
                 
                 # Display basic info
                 col1, col2 = st.columns(2)
                 with col1:
-                    st.subheader("📋 Dataset Info")
+                    st.subheader("Dataset Info")
                     buffer = io.StringIO()
                     df.info(buf=buffer)
                     st.text(buffer.getvalue())
                 
                 with col2:
-                    st.subheader("📊 Basic Statistics")
+                    st.subheader("Basic Statistics")
                     st.dataframe(df.describe())
                 
                 # Display first few rows
@@ -79,7 +80,7 @@ def machine_learning_section():
                 st.dataframe(df.head(10))
                 
                 # Data visualization
-                st.subheader("📈 Data Visualization")
+                st.subheader("Data Visualization")
                 
                 # Select columns for visualization
                 numeric_cols = df.select_dtypes(include=[np.number]).columns.tolist()
@@ -101,7 +102,7 @@ def machine_learning_section():
                 
                 # Correlation matrix for numeric columns
                 if len(numeric_cols) > 1:
-                    st.subheader("🔗 Correlation Matrix")
+                    st.subheader("Correlation Matrix")
                     corr_matrix = df[numeric_cols].corr()
                     fig = px.imshow(corr_matrix, 
                                   title="Correlation Matrix",
@@ -145,11 +146,11 @@ def machine_learning_section():
                         df[numeric_cols] = df[numeric_cols].fillna(df[numeric_cols].mean())
                         st.success("Filled missing numeric values with mean")
             else:
-                st.success("✅ No missing values found!")
+                st.success("No missing values found!")
             
             # Handle categorical variables
             if st.session_state.categorical_cols:
-                st.subheader("🏷️ Categorical Variables")
+                st.subheader("Categorical Variables")
                 for col in st.session_state.categorical_cols:
                     if st.checkbox(f"Encode {col}"):
                         le = LabelEncoder()
@@ -157,7 +158,7 @@ def machine_learning_section():
                         st.success(f"Encoded {col}")
             
             # Feature scaling
-            st.subheader("⚖️ Feature Scaling")
+            st.subheader("Feature Scaling")
             if st.checkbox("Apply Standard Scaling to numeric features"):
                 scaler = StandardScaler()
                 numeric_cols = df.select_dtypes(include=[np.number]).columns
@@ -166,15 +167,15 @@ def machine_learning_section():
             
             # Update session state
             st.session_state.df_processed = df
-            st.subheader("✅ Preprocessed Data Preview")
+            st.subheader("Preprocessed Data Preview")
             st.dataframe(df.head())
             
             # Download processed data
-            if st.button("💾 Download Processed Data"):
+            if st.button("Download Processed Data"):
                 st.markdown(create_download_link(df, "processed_data.csv", "Download Processed CSV"), unsafe_allow_html=True)
     
     with tab3:
-        st.subheader("🤖 Model Training")
+        st.subheader("Model Training")
         
         if 'df_processed' not in st.session_state:
             st.warning("Please preprocess your data first in the 'Data Preprocessing' tab.")
@@ -204,7 +205,7 @@ def machine_learning_section():
                 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=test_size, random_state=42)
                 
                 # Train model
-                if st.button("🚀 Train Model"):
+                if st.button("Train Model"):
                     with st.spinner("Training model..."):
                         if model_type == "Linear Regression":
                             model = LinearRegression()
@@ -231,7 +232,7 @@ def machine_learning_section():
                         st.session_state.y_pred = y_pred
                         st.session_state.model_type = model_type
                         
-                        st.success(f"✅ {model_type} trained successfully!")
+                        st.success(f"{model_type} trained successfully!")
                         
                         # Cross-validation
                         cv_scores = cross_val_score(model, X, y, cv=5)
@@ -240,7 +241,7 @@ def machine_learning_section():
                         log_command(f"Trained {model_type} model on {len(selected_features)} features")
     
     with tab4:
-        st.subheader("🎯 Make Predictions")
+        st.subheader("Make Predictions")
         
         if 'model' not in st.session_state:
             st.warning("Please train a model first in the 'Model Training' tab.")
@@ -278,7 +279,7 @@ def machine_learning_section():
                         st.success(f"Predicted Class: {prediction}")
             
             # Batch prediction
-            st.subheader("📊 Batch Prediction")
+            st.subheader("Batch Prediction")
             uploaded_pred_file = st.file_uploader("Upload CSV for batch prediction", type=['csv'])
             
             if uploaded_pred_file is not None:
@@ -302,7 +303,7 @@ def machine_learning_section():
                     st.error(f"Error in batch prediction: {e}")
     
     with tab5:
-        st.subheader("📊 Model Evaluation")
+        st.subheader("Model Evaluation")
         
         if 'model' not in st.session_state:
             st.warning("Please train a model first in the 'Model Training' tab.")
@@ -326,7 +327,7 @@ def machine_learning_section():
                     st.metric("Accuracy", f"{accuracy:.4f}")
             
             with col2:
-                st.subheader("📈 Actual vs Predicted")
+                st.subheader("Actual vs Predicted")
                 fig = px.scatter(x=y_test, y=y_pred, 
                                title="Actual vs Predicted Values",
                                labels={'x': 'Actual', 'y': 'Predicted'})
@@ -337,19 +338,19 @@ def machine_learning_section():
             
             with col3:
                 if model_type not in ["Linear Regression"] and len(y_test.unique()) <= 10:
-                    st.subheader("📊 Confusion Matrix")
+                    st.subheader("Confusion Matrix")
                     classes = sorted(y_test.unique())
                     fig = plot_confusion_matrix(y_test, y_pred, classes)
                     st.pyplot(fig)
                     
                     # Classification report
-                    st.subheader("📋 Classification Report")
+                    st.subheader("Classification Report")
                     report = classification_report(y_test, y_pred, output_dict=True)
                     st.dataframe(pd.DataFrame(report).transpose())
             
             # Feature importance (for tree-based models)
             if hasattr(model, 'feature_importances_'):
-                st.subheader("🎯 Feature Importance")
+                st.subheader("Feature Importance")
                 feature_importance = pd.DataFrame({
                     'feature': st.session_state.df_processed[st.session_state.get('selected_features', [])].columns,
                     'importance': model.feature_importances_
@@ -360,19 +361,214 @@ def machine_learning_section():
                            orientation='h')
                 st.plotly_chart(fig, use_container_width=True)
     
+    with tab6:
+        st.title("🚢 Titanic Survival Prediction")
+        st.write("Logistic Regression Model to Predict Passenger Survival")
+        
+        try:
+            # Load dataset from Data directory
+            df = pd.read_csv("Data/titanic-dataset.csv")
+            
+            # Display dataset info
+            col1, col2 = st.columns(2)
+            with col1:
+                st.subheader("📊 Dataset Overview")
+                st.write(f"**Total Passengers:** {len(df)}")
+                st.write(f"**Survivors:** {df['Survived'].sum()}")
+                st.write(f"**Survival Rate:** {(df['Survived'].mean()*100):.1f}%")
+                
+            with col2:
+                st.subheader("📈 Dataset Shape")
+                st.write(f"**Rows:** {df.shape[0]}")
+                st.write(f"**Columns:** {df.shape[1]}")
+                st.write("**Missing Values:**")
+                missing_data = df.isnull().sum()
+                for col, missing in missing_data.items():
+                    if missing > 0:
+                        st.write(f"- {col}: {missing}")
+            
+            # Data preprocessing
+            df_processed = df.copy()
+            df_processed.drop(['Name', 'PassengerId', 'Ticket', 'Fare', 'Cabin', 'Embarked'], axis=1, inplace=True)
+            
+            # Separate target and features
+            y = df_processed['Survived']
+            X = df_processed[['Pclass', 'Sex', 'Age', 'SibSp', 'Parch']]
+            
+            # Fill missing Age values based on Pclass
+            def ageupdate(Pclass, Age):
+                if pd.isnull(Age):
+                    if Pclass == 1:
+                        return 40
+                    elif Pclass == 2:
+                        return 28
+                    elif Pclass == 3:
+                        return 24
+                    else:
+                        return 0
+                else:
+                    return Age
+            
+            X.loc[:, 'Age'] = X.apply(lambda row: ageupdate(row['Pclass'], row['Age']), axis=1)
+            
+            # Encode categorical features
+            gender = pd.get_dummies(X['Sex'], drop_first=False)
+            X = pd.concat([X.drop('Sex', axis=1), gender], axis=1)
+            
+            room_class = pd.get_dummies(X['Pclass'], prefix='class', drop_first=False)
+            X = pd.concat([X.drop('Pclass', axis=1), room_class], axis=1)
+            
+            siblings = pd.get_dummies(X['SibSp'], prefix='s', drop_first=False)
+            X = pd.concat([X.drop('SibSp', axis=1), siblings], axis=1)
+            
+            parentchild = pd.get_dummies(X['Parch'], prefix='p', drop_first=False)
+            X = pd.concat([X.drop('Parch', axis=1), parentchild], axis=1)
+            
+            # Train-test split
+            X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+            
+            # Train model
+            model = LogisticRegression(max_iter=200)
+            model.fit(X_train, y_train)
+            
+            # Predict
+            y_pred = model.predict(X_test)
+            
+            # Confusion matrix & accuracy
+            conf_matrix = confusion_matrix(y_test, y_pred)
+            acc = accuracy_score(y_test, y_pred)
+            
+            st.subheader("📊 Model Evaluation")
+            col1, col2 = st.columns(2)
+            
+            with col1:
+                st.metric("Model Accuracy", f"{acc:.2%}")
+                st.write("**Classification Report:**")
+                report = classification_report(y_test, y_pred, output_dict=True)
+                report_df = pd.DataFrame(report).transpose()
+                st.dataframe(report_df.round(3))
+            
+            with col2:
+                # Display confusion matrix heatmap
+                fig, ax = plt.subplots(figsize=(8, 6))
+                sns.heatmap(conf_matrix, annot=True, fmt="d", cmap="Blues", ax=ax)
+                ax.set_xlabel("Predicted")
+                ax.set_ylabel("Actual")
+                ax.set_title("Confusion Matrix")
+                st.pyplot(fig)
+            
+            # Survival analysis visualizations
+            st.subheader("📈 Survival Analysis")
+            
+            col1, col2 = st.columns(2)
+            with col1:
+                # Survival by class
+                survival_by_class = df.groupby('Pclass')['Survived'].mean()
+                fig = px.bar(x=survival_by_class.index, y=survival_by_class.values,
+                           labels={'x': 'Passenger Class', 'y': 'Survival Rate'},
+                           title="Survival Rate by Passenger Class")
+                st.plotly_chart(fig, use_container_width=True)
+            
+            with col2:
+                # Survival by gender
+                survival_by_gender = df.groupby('Sex')['Survived'].mean()
+                fig = px.bar(x=survival_by_gender.index, y=survival_by_gender.values,
+                           labels={'x': 'Gender', 'y': 'Survival Rate'},
+                           title="Survival Rate by Gender")
+                st.plotly_chart(fig, use_container_width=True)
+            
+            # Age distribution
+            fig = px.histogram(df, x='Age', color='Survived', 
+                             title="Age Distribution by Survival Status",
+                             labels={'Survived': 'Survived'})
+            st.plotly_chart(fig, use_container_width=True)
+            
+            # Passenger survival prediction input
+            st.subheader("🔍 Try Predicting Survival for a Passenger")
+            
+            col1, col2 = st.columns(2)
+            with col1:
+                Pclass = st.selectbox("Passenger Class", [1, 2, 3])
+                Sex = st.selectbox("Sex", ["male", "female"])
+                Age = st.number_input("Age", min_value=0, max_value=100, value=30)
+            
+            with col2:
+                SibSp = st.number_input("Number of Siblings/Spouses", min_value=0, max_value=10, value=0)
+                Parch = st.number_input("Number of Parents/Children", min_value=0, max_value=10, value=0)
+            
+            if st.button("🔮 Predict Survival", type="primary"):
+                # Prepare input data with all required columns
+                input_data = pd.DataFrame({
+                    "Age": [Age],
+                    "female": [1 if Sex == "female" else 0],
+                    "male": [1 if Sex == "male" else 0],
+                    "class_1": [1 if Pclass == 1 else 0],
+                    "class_2": [1 if Pclass == 2 else 0],
+                    "class_3": [1 if Pclass == 3 else 0],
+                })
+                
+                # Add sibling/spouse columns
+                for i in range(9):  # Assuming max 8 siblings/spouses
+                    input_data[f"s_{i}"] = [1 if SibSp == i else 0]
+                
+                # Add parent/child columns  
+                for i in range(7):  # Assuming max 6 parents/children
+                    input_data[f"p_{i}"] = [1 if Parch == i else 0]
+                
+                # Ensure all columns from training are present
+                for col in X.columns:
+                    if col not in input_data.columns:
+                        input_data[col] = [0]
+                
+                # Reorder columns to match training data
+                input_data = input_data[X.columns]
+                
+                try:
+                    prediction = model.predict(input_data)[0]
+                    probability = model.predict_proba(input_data)[0]
+                    
+                    col1, col2 = st.columns(2)
+                    with col1:
+                        if prediction == 1:
+                            st.success("✅ **SURVIVED** - The passenger would likely survive!")
+                        else:
+                            st.error("❌ **DID NOT SURVIVE** - The passenger would likely not survive.")
+                    
+                    with col2:
+                        st.write("**Prediction Probabilities:**")
+                        st.write(f"Survival: {probability[1]:.2%}")
+                        st.write(f"Death: {probability[0]:.2%}")
+                        
+                        # Show confidence
+                        confidence = max(probability)
+                        st.metric("Confidence", f"{confidence:.2%}")
+                        
+                except Exception as e:
+                    st.error(f"Prediction error: {e}")
+            
+            # Log the action
+            log_command("Machine Learning: Used Titanic Survival Prediction")
+            
+        except FileNotFoundError:
+            st.error("❌ Titanic dataset not found! Please ensure 'titanic-dataset.csv' is in the Data folder.")
+            st.info("Expected file location: `Data/titanic-dataset.csv`")
+        except Exception as e:
+            st.error(f"An error occurred: {e}")
+    
     # Quick ML Models (existing functionality)
     st.divider()
-    st.subheader("🚀 Quick ML Models")
+    st.subheader("Quick ML Models")
     
     ml_model = st.selectbox("Select Quick ML Model", [
-        "💰 Salary Prediction (Linear Regression)",
-        "🏢 Startup Profit Prediction (Multiple Linear Regression)",
-        "📊 Customer Segmentation (K-Means)",
-        "🎯 Credit Card Fraud Detection (Random Forest)",
-        "🏠 House Price Prediction (Random Forest)"
+        "Salary Prediction (Linear Regression)",
+        "Startup Profit Prediction (Multiple Linear Regression)",
+        "🚢 Titanic Survival Prediction (Logistic Regression)",
+        "Customer Segmentation (K-Means)",
+        "Credit Card Fraud Detection (Random Forest)",
+        "House Price Prediction (Random Forest)"
     ])
     
-    if ml_model == "💰 Salary Prediction (Linear Regression)":
+    if ml_model == "Salary Prediction (Linear Regression)":
         try:
             dataset = pd.read_csv("Data/Salary-data.csv")
             x = dataset["YearsExperience"].values.reshape(-1, 1)
@@ -399,7 +595,7 @@ def machine_learning_section():
         except Exception as e:
             st.error(f"Error: {e}")
 
-    elif ml_model == "🏢 Startup Profit Prediction (Multiple Linear Regression)":
+    elif ml_model == "Startup Profit Prediction (Multiple Linear Regression)":
         try:
             dataset = pd.read_csv("Data/50startups.csv")
             dataset = pd.get_dummies(dataset, columns=['State'], drop_first=True)
@@ -436,5 +632,146 @@ def machine_learning_section():
         except Exception as e:
             st.error(f"Error: {e}")
 
+    elif ml_model == "🚢 Titanic Survival Prediction (Logistic Regression)":
+        try:
+            # Load and preprocess Titanic dataset
+            df = pd.read_csv("Data/titanic-dataset.csv")
+            
+            # Display basic dataset info
+            col1, col2 = st.columns(2)
+            with col1:
+                st.markdown("### 📊 Dataset Overview")
+                st.write(f"**Total Passengers:** {len(df)}")
+                st.write(f"**Survivors:** {df['Survived'].sum()}")
+                st.write(f"**Survival Rate:** {(df['Survived'].mean()*100):.1f}%")
+            
+            with col2:
+                st.markdown("### 🎯 Model Performance")
+                # Quick model training for display
+                df_processed = df.copy()
+                df_processed.drop(['Name', 'PassengerId', 'Ticket', 'Fare', 'Cabin', 'Embarked'], axis=1, inplace=True)
+                
+                y = df_processed['Survived']
+                X = df_processed[['Pclass', 'Sex', 'Age', 'SibSp', 'Parch']]
+                
+                # Fill missing Age values
+                def ageupdate(Pclass, Age):
+                    if pd.isnull(Age):
+                        return {1: 40, 2: 28, 3: 24}.get(Pclass, 0)
+                    return Age
+                
+                X.loc[:, 'Age'] = X.apply(lambda row: ageupdate(row['Pclass'], row['Age']), axis=1)
+                
+                # Encode categorical features
+                gender = pd.get_dummies(X['Sex'], drop_first=False)
+                X = pd.concat([X.drop('Sex', axis=1), gender], axis=1)
+                
+                room_class = pd.get_dummies(X['Pclass'], prefix='class', drop_first=False)
+                X = pd.concat([X.drop('Pclass', axis=1), room_class], axis=1)
+                
+                siblings = pd.get_dummies(X['SibSp'], prefix='s', drop_first=False)
+                X = pd.concat([X.drop('SibSp', axis=1), siblings], axis=1)
+                
+                parentchild = pd.get_dummies(X['Parch'], prefix='p', drop_first=False)
+                X = pd.concat([X.drop('Parch', axis=1), parentchild], axis=1)
+                
+                # Train model
+                X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+                model = LogisticRegression(max_iter=200)
+                model.fit(X_train, y_train)
+                
+                # Calculate accuracy
+                y_pred = model.predict(X_test)
+                accuracy = accuracy_score(y_test, y_pred)
+                st.metric("**Model Accuracy**", f"{accuracy:.2%}")
+            
+            # Passenger survival prediction input
+            st.markdown("### 🔍 Predict Passenger Survival")
+            
+            col1, col2 = st.columns(2)
+            with col1:
+                Pclass = st.selectbox("Passenger Class", [1, 2, 3], key="quick_pclass")
+                Sex = st.selectbox("Gender", ["male", "female"], key="quick_sex")
+                Age = st.number_input("Age", min_value=0, max_value=100, value=30, key="quick_age")
+            
+            with col2:
+                SibSp = st.number_input("Siblings/Spouses", min_value=0, max_value=10, value=0, key="quick_sibsp")
+                Parch = st.number_input("Parents/Children", min_value=0, max_value=10, value=0, key="quick_parch")
+            
+            if st.button("🔮 Predict Survival", key="quick_predict"):
+                # Prepare input data
+                input_data = pd.DataFrame({
+                    "Age": [Age],
+                    "female": [1 if Sex == "female" else 0],
+                    "male": [1 if Sex == "male" else 0],
+                    "class_1": [1 if Pclass == 1 else 0],
+                    "class_2": [1 if Pclass == 2 else 0],
+                    "class_3": [1 if Pclass == 3 else 0],
+                })
+                
+                # Add sibling/spouse columns
+                for i in range(9):
+                    input_data[f"s_{i}"] = [1 if SibSp == i else 0]
+                
+                # Add parent/child columns  
+                for i in range(7):
+                    input_data[f"p_{i}"] = [1 if Parch == i else 0]
+                
+                # Ensure all columns from training are present
+                for col in X.columns:
+                    if col not in input_data.columns:
+                        input_data[col] = [0]
+                
+                # Reorder columns to match training data
+                input_data = input_data[X.columns]
+                
+                try:
+                    prediction = model.predict(input_data)[0]
+                    probability = model.predict_proba(input_data)[0]
+                    
+                    col1, col2 = st.columns(2)
+                    with col1:
+                        if prediction == 1:
+                            st.success("✅ **SURVIVED** - Would likely survive!")
+                        else:
+                            st.error("❌ **DID NOT SURVIVE** - Would likely not survive.")
+                    
+                    with col2:
+                        st.write("**Prediction Confidence:**")
+                        confidence = max(probability)
+                        st.metric("Confidence", f"{confidence:.2%}")
+                        st.write(f"Survival Probability: {probability[1]:.2%}")
+                        st.write(f"Death Probability: {probability[0]:.2%}")
+                        
+                except Exception as e:
+                    st.error(f"Prediction error: {e}")
+            
+            # Quick visualization
+            st.markdown("### 📊 Quick Analysis")
+            col1, col2 = st.columns(2)
+            
+            with col1:
+                # Survival by class
+                survival_by_class = df.groupby('Pclass')['Survived'].mean()
+                fig = px.bar(x=survival_by_class.index, y=survival_by_class.values,
+                           labels={'x': 'Passenger Class', 'y': 'Survival Rate'},
+                           title="Survival Rate by Class")
+                st.plotly_chart(fig, use_container_width=True)
+            
+            with col2:
+                # Survival by gender
+                survival_by_gender = df.groupby('Sex')['Survived'].mean()
+                fig = px.bar(x=survival_by_gender.index, y=survival_by_gender.values,
+                           labels={'x': 'Gender', 'y': 'Survival Rate'},
+                           title="Survival Rate by Gender")
+                st.plotly_chart(fig, use_container_width=True)
+                
+            log_command("Machine Learning: Used Quick Titanic Survival Prediction")
+                
+        except FileNotFoundError:
+            st.error("❌ Titanic dataset not found! Please ensure 'titanic-dataset.csv' is in the Data folder.")
+        except Exception as e:
+            st.error(f"Error: {e}")
+
     else:
-        st.info(f"{ml_model} is under construction 🚧. Coming soon!")
+        st.info(f"{ml_model} is under construction. Coming soon!")

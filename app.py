@@ -13,259 +13,384 @@ from Sections.Agentic_ai import agentic_ai_section
 from Sections.Full_stack import full_stack_section
 from Sections.Javascript import javascript_tasks_section
 
-# Page configuration
-# st.set_page_config(
-#     page_title="Universal Automation Platform",
-#     page_icon="🚀",
-#     layout="wide",
-#     initial_sidebar_state="expanded"
-# )
-
-# Custom CSS for better styling and background image
-st.markdown("""
-<style>
-body, .stApp {
-    background-image: linear-gradient(rgba(30,30,30,0.85), rgba(30,30,30,0.85)), url('https://images.unsplash.com/photo-1465101046530-73398c7f28ca?auto=format&fit=crop&w=1500&q=80');
-    background-size: cover;
-    background-attachment: fixed;
-    background-position: center;
-}
-.main-header {
-    font-size: 3rem;
-    font-weight: bold;
-    text-align: center;
-    color: #1f77b4;
-    margin-bottom: 2rem;
-    text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
-}
-.section-header {
-    font-size: 2rem;
-    font-weight: bold;
-    color: #2c3e50;
-    margin-bottom: 1rem;
-    border-bottom: 3px solid #3498db;
-    padding-bottom: 0.5rem;
-}
-.feature-card {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    padding: 1.5rem;
-    border-radius: 10px;
-    color: white;
-    margin: 1rem 0;
-}
-.metric-card {
-    background: #f8f9fa;
-    padding: 1rem;
-    border-radius: 8px;
-    border-left: 4px solid #007bff;
-    margin: 0.5rem 0;
-}
-.success-box {
-    background: #d4edda;
-    border: 1px solid #c3e6cb;
-    border-radius: 5px;
-    padding: 1rem;
-    margin: 1rem 0;
-}
-.warning-box {
-    background: #fff3cd;
-    border: 1px solid #ffeaa7;
-    border-radius: 5px;
-    padding: 1rem;
-    margin: 1rem 0;
-}
-</style>
-""", unsafe_allow_html=True)
-
-# --- Password Protection ---
-PASSWORD = "admin123"  # Set your password here
-
-if "authenticated" not in st.session_state:
-    st.session_state.authenticated = False
-
-if not st.session_state.authenticated:
-    st.title("🔒 Enter Password to Access the App")
-    password_input = st.text_input("Password", type="password")
-    if st.button("Login"):
-        if password_input == PASSWORD:
-            st.session_state.authenticated = True
-            st.success("Access granted!")
-            st.rerun()
-        else:
-            st.error("Incorrect password. Try again.")
-    st.stop()  # Prevents the rest of the app from running if not authenticated
-
-# Initialize session state for dark_mode
+# Initialize session state for theme
 if 'dark_mode' not in st.session_state:
     st.session_state.dark_mode = False
 
-# Sidebar configuration
+# -------------------- THEME & STYLING --------------------
+def get_theme_css(dark_mode):
+    if dark_mode:
+        return """
+        <style>
+        /* Metallic Dark Theme */
+        body, .stApp {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 25%, #0f0f0f 50%, #1a1a1a 75%, #0a0a0a 100%) !important;
+            color: #E0E0E0 !important;
+            font-family: 'Inter', 'Roboto', 'Helvetica Neue', sans-serif !important;
+        }
+
+        /* Text Styling */
+        .stMarkdown, .stText, .stWrite, p, div, span, label {
+            color: #E0E0E0 !important;
+        }
+        h1, h2, h3, h4, h5, h6 {
+            color: #FFFFFF !important;
+            font-weight: 700 !important;
+            text-shadow: 0 0 10px rgba(255,255,255,0.1);
+        }
+        .section-header {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #4A90E2;
+            padding-bottom: 0.4rem;
+            background: linear-gradient(90deg, #4A90E2, #357ABD);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .main-header {
+            font-size: 2.5rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, #4A90E2, #357ABD, #2E5F8A);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 20px rgba(74,144,226,0.3);
+        }
+
+        /* Sidebar */
+        .sidebar .sidebar-content {
+            background: linear-gradient(180deg, #0a0a0a 0%, #1a1a1a 100%) !important;
+            border-right: 1px solid #333333;
+        }
+        .sidebar .sidebar-content * {
+            color: #E0E0E0 !important;
+        }
+
+        /* Inputs */
+        .stTextInput input, .stTextArea textarea, .stSelectbox div[data-baseweb="select"] > div {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%) !important;
+            color: #E0E0E0 !important;
+            border: 1px solid #4A90E2 !important;
+            border-radius: 8px !important;
+            box-shadow: 0 0 10px rgba(74,144,226,0.2);
+        }
+        .stSelectbox div {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%) !important;
+            color: #E0E0E0 !important;
+        }
+
+        /* Buttons */
+        .stButton > button {
+            background: linear-gradient(135deg, #4A90E2 0%, #357ABD 100%) !important;
+            color: #FFFFFF !important;
+            border: none !important;
+            border-radius: 8px !important;
+            font-weight: 600 !important;
+            padding: 0.5rem 1.2rem !important;
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 4px 15px rgba(74,144,226,0.3);
+        }
+        .stButton > button:hover {
+            background: linear-gradient(135deg, #357ABD 0%, #2E5F8A 100%) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(74,144,226,0.4);
+        }
+
+        /* Cards */
+        .metric-card {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            padding: 1rem;
+            border-radius: 12px;
+            border: 1px solid #4A90E2;
+            margin: 0.5rem 0;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+        }
+        .feature-card {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            padding: 1.5rem;
+            border-radius: 15px;
+            color: #E0E0E0;
+            border: 1px solid #4A90E2;
+            margin: 1rem 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(74,144,226,0.2);
+        }
+
+        /* Info Boxes */
+        .success-box, .warning-box {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%) !important;
+            border: 1px solid #4A90E2 !important;
+            color: #E0E0E0 !important;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        /* Tables & Charts */
+        table, .dataframe {
+            color: #E0E0E0 !important;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%) !important;
+            border-radius: 10px;
+            border: 1px solid #4A90E2;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4A90E2;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #357ABD;
+        }
+        </style>
+        """
+    else:
+        return """
+        <style>
+        /* Light Theme */
+        body, .stApp {
+            background: linear-gradient(135deg, #FFFFFF 0%, #F8F9FA 25%, #FFFFFF 50%, #F8F9FA 75%, #FFFFFF 100%) !important;
+            color: #2C3E50 !important;
+            font-family: 'Inter', 'Roboto', 'Helvetica Neue', sans-serif !important;
+        }
+
+        /* Text Styling */
+        .stMarkdown, .stText, .stWrite, p, div, span, label {
+            color: #2C3E50 !important;
+        }
+        h1, h2, h3, h4, h5, h6 {
+            color: #2C3E50 !important;
+            font-weight: 700 !important;
+        }
+        .section-header {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #3498DB;
+            padding-bottom: 0.4rem;
+            color: #2C3E50;
+        }
+        .main-header {
+            font-size: 2.5rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #2C3E50;
+        }
+
+        /* Sidebar */
+        .sidebar .sidebar-content {
+            background: linear-gradient(180deg, #FFFFFF 0%, #F8F9FA 100%) !important;
+            border-right: 1px solid #E9ECEF;
+        }
+        .sidebar .sidebar-content * {
+            color: #2C3E50 !important;
+        }
+
+        /* Inputs */
+        .stTextInput input, .stTextArea textarea, .stSelectbox div[data-baseweb="select"] > div {
+            background: #FFFFFF !important;
+            color: #2C3E50 !important;
+            border: 1px solid #BDC3C7 !important;
+            border-radius: 8px !important;
+        }
+        .stSelectbox div {
+            background: #FFFFFF !important;
+            color: #2C3E50 !important;
+        }
+
+        /* Buttons */
+        .stButton > button {
+            background: linear-gradient(135deg, #3498DB 0%, #2980B9 100%) !important;
+            color: #FFFFFF !important;
+            border: none !important;
+            border-radius: 8px !important;
+            font-weight: 600 !important;
+            padding: 0.5rem 1.2rem !important;
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 4px 15px rgba(52,152,219,0.3);
+        }
+        .stButton > button:hover {
+            background: linear-gradient(135deg, #2980B9 0%, #1F5F8B 100%) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52,152,219,0.4);
+        }
+
+        /* Cards */
+        .metric-card {
+            background: linear-gradient(135deg, #FFFFFF 0%, #F8F9FA 100%);
+            padding: 1rem;
+            border-radius: 12px;
+            border: 1px solid #E9ECEF;
+            margin: 0.5rem 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .feature-card {
+            background: linear-gradient(135deg, #FFFFFF 0%, #F8F9FA 100%);
+            padding: 1.5rem;
+            border-radius: 15px;
+            color: #2C3E50;
+            border: 1px solid #E9ECEF;
+            margin: 1rem 0;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        /* Info Boxes */
+        .success-box, .warning-box {
+            background: linear-gradient(135deg, #FFFFFF 0%, #F8F9FA 100%) !important;
+            border: 1px solid #BDC3C7 !important;
+            color: #2C3E50 !important;
+            border-radius: 10px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+        }
+
+        /* Tables & Charts */
+        table, .dataframe {
+            color: #2C3E50 !important;
+            background: #FFFFFF !important;
+            border-radius: 10px;
+            border: 1px solid #E9ECEF;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F8F9FA;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #BDC3C7;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #95A5A6;
+        }
+        </style>
+        """
+
+# Apply theme CSS
+st.markdown(get_theme_css(st.session_state.dark_mode), unsafe_allow_html=True)
+
+# -------------------- SIDEBAR --------------------
 with st.sidebar:
-    st.title("🚀 Universal Automation Platform")
+    st.title("⚡ Command Hub")
     
-    # Dark mode toggle
-    dark_mode = st.toggle("🌙 Dark Mode", value=st.session_state.dark_mode)
-    if dark_mode != st.session_state.dark_mode:
-        st.session_state.dark_mode = dark_mode
-        st.rerun()
+    # Theme toggle button
+    col1, col2 = st.columns([1, 1])
+    with col1:
+        if st.button("☀️ Light" if not st.session_state.dark_mode else "🌙 Dark"):
+            st.session_state.dark_mode = not st.session_state.dark_mode
+            st.rerun()
+    
+    with col2:
+        st.markdown(f"**{'Light' if not st.session_state.dark_mode else 'Dark'} Mode**")
     
     st.divider()
-    
-    # Main navigation
-    st.subheader("📚 Main Categories")
+
     main_choice = st.selectbox(
-        "Choose Category",
+        "Navigate",
         [
-            "🏠 Dashboard",
-            "🧠 Machine Learning", 
-            "🐧 Linux", 
-            "🪟 Windows", 
+            "🏠 Overview",
+            "🤖 Machine Learning",
+            "🐧 Linux",
+            "🪟 Windows",
             "🐍 Python",
-            "⚙️ DevOps", 
-            "☁️ Cloud", 
-            "🤖 Agentic AI", 
-            "🌐 Full-Stack", 
-            "📱 JavaScript"
+            "⚙️ DevOps",
+            "☁️ Cloud",
+            "🧠 Agentic AI",
+            "🌐 Full-Stack",
+            "📜 JavaScript"
         ],
         index=0
     )
-    
-    # Sub-choice selection for relevant domains
-    sub_choice = None
+
     if main_choice == "⚙️ DevOps":
-        sub_choice = st.selectbox("DevOps Tools", ["🐳 Docker", "⚙️ Jenkins", "☸️ Kubernetes"])
+        sub_choice = st.selectbox("Select Tool", ["Docker", "Local Docker", "Jenkins", "Kubernetes"])
     elif main_choice == "☁️ Cloud":
-        sub_choice = st.selectbox("Cloud Services", ["🚀 AWS EC2", "📦 S3 Buckets", "🔐 IAM Roles", "💾 EBS Volumes"])
-    elif main_choice == "🤖 Agentic AI":
-        sub_choice = st.selectbox("AI Projects", ["💬 Chatbot", "📄 Document Q&A", "📝 AI Summarizer", "🎯 Task Executor"])
+        sub_choice = st.selectbox("Select Service", ["AWS EC2", "S3 Buckets", "IAM Roles", "EBS Volumes"])
+    elif main_choice == "🧠 Agentic AI":
+        sub_choice = st.selectbox("Select Project", ["Chatbot", "Document Q&A", "AI Summarizer", "Task Executor"])
     elif main_choice == "🌐 Full-Stack":
-        sub_choice = st.selectbox("Stack Components", ["🤖 Automation Tasks", "⚛️ React/Node", "🗄️ Database"])
+        sub_choice = st.selectbox("Select Module", ["Automation Tasks", "React/Node", "Database"])
     elif main_choice == "🐍 Python":
         sub_choice = st.selectbox(
-            "Automating Tasks",
+            "Choose Task",
             [
-                "📱 Send WhatsApp msg", "📧 Send E-mail", "📲 Send Text msg", "📞 Make a Phone call",
-                "💼 Post on LinkedIn", "🐦 Post on Twitter", "📘 Post on Facebook", "📷 Post on Instagram", 
-                "🖼️ Send WhatsApp image", "🌐 Web Scraping", "📸 Screenshot", "💻 System Monitor"
+                "Send WhatsApp Message", "Send Email", "Send SMS", "Make a Call",
+                "Post on LinkedIn", "Post on X (Twitter)", "Post on Facebook", "Post on Instagram",
+                "Send WhatsApp Image", "Web Scraping", "Take Screenshot", "System Monitor"
             ]
         )
-    elif main_choice == "📱 JavaScript":
+    elif main_choice == "📜 JavaScript":
         sub_choice = st.selectbox(
-            "JavaScript Tasks",
+            "Choose JS Task",
             [
-                "📸 Take Photo", "📧 Send Email via JS", "📷 Send Captured Photo via Email",
-                "🎥 Record Video and Send via Email", "📱 Send WhatsApp Message", "📲 Send SMS via JS",
-                "📍 Show Current Location", "🗺️ Google Maps Live View", "🛣️ Route Navigation",
-                "🏪 Nearby Grocery Stores", "📧 Fetch Last Gmail Email Info", "📱 Post to Social Media",
-                "📊 Track Most Viewed Products", "🌍 Get IP and Location"
+                "Capture Photo", "Send Email via JS", "Send Captured Photo via Email",
+                "Record Video & Email", "Send WhatsApp Message", "Send SMS via JS",
+                "Show Current Location", "Google Maps Live View", "Route Navigation",
+                "Nearby Grocery Stores", "Fetch Last Gmail Email", "Post to Social Media",
+                "Track Most Viewed Products", "Get IP & Location"
             ]
         )
-    
-    st.divider()
-    # (Removed old login/logout logic here)
+    else:
+        sub_choice = None
 
-# Main content area
-if main_choice == "🏠 Dashboard":
-    st.markdown('<h1 class="main-header">🚀 Universal Automation Platform</h1>', unsafe_allow_html=True)
-    
-    # Dashboard overview
+# -------------------- MAIN CONTENT --------------------
+if main_choice == "🏠 Overview":
+    st.markdown('<h1 class="main-header">AutoNexus</h1>', unsafe_allow_html=True)
+
     col1, col2, col3, col4 = st.columns(4)
-    
-    with col1:
-        st.markdown('<div class="metric-card">', unsafe_allow_html=True)
-        st.metric("📊 Total Tasks", "50+", "9 Categories")
-        st.markdown('</div>', unsafe_allow_html=True)
-    
-    with col2:
-        st.markdown('<div class="metric-card">', unsafe_allow_html=True)
-        st.metric("🤖 AI Models", "5+", "ML & AI Tasks")
-        st.markdown('</div>', unsafe_allow_html=True)
-    
-    with col3:
-        st.markdown('<div class="metric-card">', unsafe_allow_html=True)
-        st.metric("☁️ Cloud Services", "4+", "AWS Integration")
-        st.markdown('</div>', unsafe_allow_html=True)
-    
-    with col4:
-        st.markdown('<div class="metric-card">', unsafe_allow_html=True)
-        st.metric("⚙️ DevOps Tools", "3+", "Docker, Jenkins, K8s")
-        st.markdown('</div>', unsafe_allow_html=True)
-    
-    st.divider()
-    
-    # Feature highlights
-    st.markdown('<h2 class="section-header">🌟 Platform Features</h2>', unsafe_allow_html=True)
-    
+    with col1: st.markdown('<div class="metric-card"><b>50+</b><br>Automation Tasks</div>', unsafe_allow_html=True)
+    with col2: st.markdown('<div class="metric-card"><b>5+</b><br>AI Models</div>', unsafe_allow_html=True)
+    with col3: st.markdown('<div class="metric-card"><b>4+</b><br>Cloud Integrations</div>', unsafe_allow_html=True)
+    with col4: st.markdown('<div class="metric-card"><b>3+</b><br>DevOps Tools</div>', unsafe_allow_html=True)
+
+    st.markdown('<h2 class="section-header">Core Features</h2>', unsafe_allow_html=True)
+
     col1, col2 = st.columns(2)
-    
     with col1:
-        st.markdown('<div class="feature-card">', unsafe_allow_html=True)
-        st.subheader("🧠 Machine Learning")
-        st.write("• Upload and analyze datasets")
-        st.write("• Train ML models (SVM, Random Forest)")
-        st.write("• Visualize results with charts")
-        st.write("• Make predictions from user input")
-        st.markdown('</div>', unsafe_allow_html=True)
-        
-        st.markdown('<div class="feature-card">', unsafe_allow_html=True)
-        st.subheader("⚙️ DevOps Automation")
-        st.write("• Docker container management")
-        st.write("• Jenkins job automation")
-        st.write("• Kubernetes deployment")
-        st.write("• CI/CD pipeline control")
-        st.markdown('</div>', unsafe_allow_html=True)
-        
-        st.markdown('<div class="feature-card">', unsafe_allow_html=True)
-        st.subheader("🤖 Agentic AI")
-        st.write("• OpenAI/Gemini integration")
-        st.write("• Chat with AI agents")
-        st.write("• Document Q&A system")
-        st.write("• Context-aware conversations")
-        st.markdown('</div>', unsafe_allow_html=True)
-    
+        st.markdown('<div class="feature-card"><b>🤖 Machine Learning</b><br>Analyze, train, and predict with ease.</div>', unsafe_allow_html=True)
+        st.markdown('<div class="feature-card"><b>⚙️ DevOps Automation</b><br>Manage containers, pipelines, and deployments.</div>', unsafe_allow_html=True)
+        st.markdown('<div class="feature-card"><b>🧠 Agentic AI</b><br>Conversational AI, Q&A, and smart insights.</div>', unsafe_allow_html=True)
     with col2:
-        st.markdown('<div class="feature-card">', unsafe_allow_html=True)
-        st.subheader("☁️ Cloud Services")
-        st.write("• AWS EC2 instance management")
-        st.write("• S3 file operations")
-        st.write("• EBS volume management")
-        st.write("• Security group configuration")
-        st.markdown('</div>', unsafe_allow_html=True)
-        
-        st.markdown('<div class="feature-card">', unsafe_allow_html=True)
-        st.subheader("🌐 Full-Stack Development")
-        st.write("• React/Node.js integration")
-        st.write("• Database operations")
-        st.write("• API development")
-        st.write("• Web automation tasks")
-        st.markdown('</div>', unsafe_allow_html=True)
-        
-        st.markdown('<div class="feature-card">', unsafe_allow_html=True)
-        st.subheader("📱 JavaScript Tasks")
-        st.write("• Camera and media capture")
-        st.write("• Location services")
-        st.write("• Social media integration")
-        st.write("• Browser automation")
-        st.markdown('</div>', unsafe_allow_html=True)
-    
-    # Recent activity
-    st.divider()
-    st.markdown('<h2 class="section-header">📈 Recent Activity</h2>', unsafe_allow_html=True)
-    
-    # Check if command log exists
+        st.markdown('<div class="feature-card"><b>☁️ Cloud Services</b><br>Control AWS EC2, S3, and more.</div>', unsafe_allow_html=True)
+        st.markdown('<div class="feature-card"><b>🌐 Full-Stack Dev</b><br>React, Node, APIs, and databases.</div>', unsafe_allow_html=True)
+        st.markdown('<div class="feature-card"><b>📜 JavaScript Tools</b><br>Media capture, location, and automation.</div>', unsafe_allow_html=True)
+
+    st.markdown('<h2 class="section-header">Recent Activity</h2>', unsafe_allow_html=True)
     if os.path.exists("command_log.txt"):
         with open("command_log.txt", "r") as f:
-            recent_commands = f.readlines()[-10:]  # Last 10 commands
-        
+            recent_commands = f.readlines()[-10:]
         if recent_commands:
             for cmd in recent_commands:
-                st.text(f"🕒 {cmd.strip()}")
+                st.text(f"• {cmd.strip()}")
         else:
-            st.info("No recent activity. Start using the platform to see your actions here!")
+            st.info("No recent activity yet.")
     else:
-        st.info("No activity log found. Your actions will be logged here!")
+        st.info("Activity log will appear here.")
 
-elif main_choice == "🧠 Machine Learning":
+elif main_choice == "🤖 Machine Learning":
     machine_learning_section()
 elif main_choice == "🐧 Linux":
     linux_section()
@@ -277,20 +402,25 @@ elif main_choice == "⚙️ DevOps":
     devops_section(sub_choice)
 elif main_choice == "☁️ Cloud":
     cloud_section(sub_choice)
-elif main_choice == "🤖 Agentic AI":
+elif main_choice == "🧠 Agentic AI":
     agentic_ai_section(sub_choice)
 elif main_choice == "🌐 Full-Stack":
     full_stack_section(sub_choice)
-elif main_choice == "📱 JavaScript":
-    javascript_tasks_section(sub_choice)
-else:
-    st.write("Please select a category from the sidebar.")
+elif main_choice == "📜 JavaScript":
+    if sub_choice:
+        javascript_tasks_section(sub_choice)
+    else:
+        st.info("Please select a JavaScript task from the sidebar.")
 
-# Footer
-st.divider()
-st.markdown("""
-<div style='text-align: center; color: #666; padding: 1rem;'>
-    <p>🚀 Universal Automation Platform | Built with Streamlit | Version 2.0</p>
-    <p>© 2024 - All rights reserved</p>
+# -------------------- FOOTER --------------------
+if st.session_state.dark_mode:
+    footer_color = "#4A90E2"
+else:
+    footer_color = "#3498DB"
+
+st.markdown(f"""
+<div style='text-align: center; color: {footer_color}; padding: 1rem;'>
+    <p>AutoNexus | Built with Streamlit | v2.0</p>
+    <p>© 2025 - All Rights Reserved</p>
 </div>
 """, unsafe_allow_html=True)

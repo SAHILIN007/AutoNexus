@@ -19,27 +19,27 @@ def log_command(command):
         f.write(f"{datetime.now()}: {command}\n")
 
 def full_stack_section(sub_choice=None):
-    st.markdown('<h1 class="section-header">🌐 Full-Stack Development Platform</h1>', unsafe_allow_html=True)
+    st.markdown('<h1 class="section-header">Full-Stack Development Platform</h1>', unsafe_allow_html=True)
     
-    if sub_choice == "🤖 Automation Tasks":
+    if sub_choice == "Automation Tasks":
         automation_tasks_section()
-    elif sub_choice == "⚛️ React/Node":
+    elif sub_choice == "React/Node":
         react_node_section()
-    elif sub_choice == "🗄️ Database":
+    elif sub_choice == "Database":
         database_section()
     else:
         st.info("Please select a Full-Stack component from the sidebar.")
 
 def automation_tasks_section():
-    st.subheader("🤖 Automation Tasks")
+    st.subheader("Automation Tasks")
     
     # Create tabs for different automation tasks
     tab1, tab2, tab3, tab4 = st.tabs([
-        "📬 Form Automation", "📁 File Operations", "📧 Email Automation", "🌐 Web Scraping"
+        "Form Automation", "File Operations", "Email Automation", "Web Scraping"
     ])
     
     with tab1:
-        st.subheader("📬 Form Submission & Database Storage")
+        st.subheader("Form Submission & Database Storage")
         
         # Form inputs
         with st.form("automation_form"):
@@ -82,10 +82,10 @@ def automation_tasks_section():
                     st.session_state.form_submissions.append(submission)
                     
                     # Send confirmation email
-                    if st.button("📧 Send Confirmation Email"):
+                    if st.button("Send Confirmation Email"):
                         send_confirmation_email(email, name)
                     
-                    st.success("✅ Form submitted successfully!")
+                    st.success("Form submitted successfully!")
                     log_command(f"Form Automation: Submitted form for {name}")
                     
                     # Display submission
@@ -95,7 +95,7 @@ def automation_tasks_section():
         
         # View submissions
         if st.session_state.get('form_submissions'):
-            st.subheader("📋 Recent Submissions")
+            st.subheader("Recent Submissions")
             df = pd.DataFrame(st.session_state.form_submissions)
             st.dataframe(df)
             
@@ -109,7 +109,7 @@ def automation_tasks_section():
                 )
     
     with tab2:
-        st.subheader("📁 File Operations Automation")
+        st.subheader("File Operations Automation")
         
         # File upload and processing
         uploaded_files = st.file_uploader(
@@ -119,7 +119,7 @@ def automation_tasks_section():
         )
         
         if uploaded_files:
-            st.write(f"📁 Uploaded {len(uploaded_files)} files")
+            st.write(f"Uploaded {len(uploaded_files)} files")
             
             for uploaded_file in uploaded_files:
                 with st.expander(f"📄 {uploaded_file.name}"):
@@ -131,7 +131,7 @@ def automation_tasks_section():
                             # Text processing options
                             col1, col2 = st.columns(2)
                             with col1:
-                                if st.button(f"📊 Word Count - {uploaded_file.name}"):
+                                if st.button(f"Word Count - {uploaded_file.name}"):
                                     word_count = len(content.split())
                                     st.metric("Word Count", word_count)
                             
@@ -152,13 +152,13 @@ def automation_tasks_section():
                             # CSV processing options
                             col1, col2, col3 = st.columns(3)
                             with col1:
-                                if st.button(f"📊 Info - {uploaded_file.name}"):
+                                if st.button(f"Info - {uploaded_file.name}"):
                                     st.write("Dataset Info:")
                                     st.write(f"Shape: {df.shape}")
                                     st.write(f"Columns: {list(df.columns)}")
                             
                             with col2:
-                                if st.button(f"📈 Stats - {uploaded_file.name}"):
+                                if st.button(f"Stats - {uploaded_file.name}"):
                                     st.dataframe(df.describe())
                             
                             with col3:
@@ -175,7 +175,7 @@ def automation_tasks_section():
                             content = json.load(uploaded_file)
                             st.json(content)
                             
-                            if st.button(f"📊 Process JSON - {uploaded_file.name}"):
+                            if st.button(f"Process JSON - {uploaded_file.name}"):
                                 if isinstance(content, dict):
                                     st.write("JSON Structure:")
                                     for key, value in content.items():
@@ -185,7 +185,7 @@ def automation_tasks_section():
                         st.error(f"Error processing {uploaded_file.name}: {e}")
     
     with tab3:
-        st.subheader("📧 Email Automation")
+        st.subheader("Email Automation")
         
         # Email configuration
         st.write("### Email Configuration")
@@ -244,7 +244,7 @@ The Sales Team"""
             if recipients:
                 selected_recipients = st.multiselect("Select Recipients:", recipients)
                 
-                if st.button("📧 Send Bulk Email"):
+                if st.button("Send Bulk Email"):
                     if sender_email and sender_password and selected_recipients:
                         with st.spinner("Sending emails..."):
                             success_count = 0
@@ -269,7 +269,7 @@ The Sales Team"""
                                 except Exception as e:
                                     st.error(f"Error sending to {recipient}: {e}")
                             
-                            st.success(f"✅ Sent {success_count}/{len(selected_recipients)} emails successfully!")
+                            st.success(f"Sent {success_count}/{len(selected_recipients)} emails successfully!")
                             log_command(f"Email Automation: Sent {success_count} bulk emails")
                     else:
                         st.warning("Please provide email credentials and select recipients.")
@@ -279,7 +279,7 @@ The Sales Team"""
             st.info("No form submissions available. Please submit a form first.")
     
     with tab4:
-        st.subheader("🌐 Web Scraping Automation")
+        st.subheader("Web Scraping Automation")
         
         # Web scraping configuration
         url = st.text_input("Enter URL to scrape:", placeholder="https://example.com")
@@ -289,7 +289,7 @@ The Sales Team"""
                 "Basic Content", "Links", "Images", "Tables", "Custom Selector"
             ])
             
-            if st.button("🕷️ Start Scraping"):
+            if st.button("Start Scraping"):
                 try:
                     response = requests.get(url, timeout=10)
                     response.raise_for_status()
@@ -364,22 +364,22 @@ The Sales Team"""
                     st.error(f"Error scraping {url}: {e}")
 
 def react_node_section():
-    st.subheader("⚛️ React/Node.js Integration")
+    st.subheader("React/Node.js Integration")
     
     # Create tabs for different React/Node features
     tab1, tab2, tab3, tab4 = st.tabs([
-        "🚀 API Demo", "⚛️ React Components", "🔗 Frontend-Backend", "📦 Build & Deploy"
+        "API Demo", "React Components", "Frontend-Backend", "Build & Deploy"
     ])
     
     with tab1:
-        st.subheader("🚀 Node.js API Demo")
+        st.subheader("Node.js API Demo")
         
         # Simple API endpoints
         api_endpoint = st.selectbox("API Endpoint:", [
             "/api/users", "/api/products", "/api/orders", "/api/analytics"
         ])
         
-        if st.button("🌐 Test API"):
+        if st.button("Test API"):
             # Simulate API response
             if api_endpoint == "/api/users":
                 response_data = {
@@ -431,7 +431,7 @@ Response:
             """, language="json")
     
     with tab2:
-        st.subheader("⚛️ React Components Demo")
+        st.subheader("React Components Demo")
         
         # React component examples
         component_type = st.selectbox("React Component:", [
@@ -547,7 +547,7 @@ const OrderForm = () => {
             """, language="jsx")
     
     with tab3:
-        st.subheader("🔗 Frontend-Backend Connection")
+        st.subheader("Frontend-Backend Connection")
         
         # API integration demo
         st.write("### API Integration Example")
@@ -565,7 +565,7 @@ const OrderForm = () => {
                 age = st.number_input("Age:", min_value=0, max_value=120)
                 department = st.selectbox("Department:", ["IT", "Sales", "Marketing"])
             
-            submitted = st.form_submit_button("🚀 Submit to API")
+            submitted = st.form_submit_button("Submit to API")
             
             if submitted:
                 # Simulate API call
@@ -577,7 +577,7 @@ const OrderForm = () => {
                     "timestamp": datetime.now().isoformat()
                 }
                 
-                st.success("✅ Data sent to API successfully!")
+                st.success("Data sent to API successfully!")
                 st.json(user_data)
                 
                 # Show the API call
@@ -615,7 +615,7 @@ app.post('/api/users', (req, res) => {{
                 """, language="javascript")
     
     with tab4:
-        st.subheader("📦 Build & Deploy")
+        st.subheader("Build & Deploy")
         
         # Build process
         st.write("### Build Process")
@@ -625,14 +625,14 @@ app.post('/api/users', (req, res) => {{
         with col1:
             if st.button("🔨 Build Frontend"):
                 with st.spinner("Building React app..."):
-                    st.success("✅ Frontend built successfully!")
+                    st.success("Frontend built successfully!")
                     st.code("npm run build", language="bash")
                     log_command("React/Node: Built frontend")
         
         with col2:
             if st.button("🔨 Build Backend"):
                 with st.spinner("Building Node.js app..."):
-                    st.success("✅ Backend built successfully!")
+                    st.success("Backend built successfully!")
                     st.code("npm install && npm run build", language="bash")
                     log_command("React/Node: Built backend")
         
@@ -679,7 +679,7 @@ docker run -p 3000:3000 my-app
             """, language="bash")
 
 def database_section():
-    st.subheader("🗄️ Database Operations")
+    st.subheader("Database Operations")
     
     # Database selection
     db_type = st.selectbox("Select Database:", [
@@ -696,13 +696,13 @@ def database_section():
         mysql_operations()
 
 def sqlite_operations():
-    st.subheader("🗄️ SQLite Database Operations")
+    st.subheader("SQLite Database Operations")
     
     # Create database connection
     db_path = "automation_platform.db"
     
     # Initialize database
-    if st.button("🗄️ Initialize Database"):
+    if st.button("Initialize Database"):
         try:
             conn = sqlite3.connect(db_path)
             cursor = conn.cursor()
@@ -740,7 +740,7 @@ def sqlite_operations():
             
             conn.commit()
             conn.close()
-            st.success("✅ Database initialized successfully!")
+            st.success("Database initialized successfully!")
             log_command("Database: Initialized SQLite database")
             
         except Exception as e:
@@ -748,10 +748,10 @@ def sqlite_operations():
     
     # Database operations
     operation = st.selectbox("Database Operation:", [
-        "📋 View Tables", "➕ Insert Data", "🔍 Query Data", "✏️ Update Data", "🗑️ Delete Data"
+        "View Tables", "Insert Data", "Query Data", "Update Data", "Delete Data"
     ])
     
-    if operation == "📋 View Tables":
+    if operation == "View Tables":
         try:
             conn = sqlite3.connect(db_path)
             cursor = conn.cursor()
@@ -790,7 +790,7 @@ def sqlite_operations():
         except Exception as e:
             st.error(f"Error viewing tables: {e}")
     
-    elif operation == "➕ Insert Data":
+    elif operation == "Insert Data":
         table = st.selectbox("Select Table:", ["users", "products", "orders"])
         
         if table == "users":
@@ -798,7 +798,7 @@ def sqlite_operations():
                 name = st.text_input("Name:")
                 email = st.text_input("Email:")
                 
-                if st.form_submit_button("➕ Insert User"):
+                if st.form_submit_button("Insert User"):
                     if name and email:
                         try:
                             conn = sqlite3.connect(db_path)
@@ -806,7 +806,7 @@ def sqlite_operations():
                             cursor.execute("INSERT INTO users (name, email) VALUES (?, ?)", (name, email))
                             conn.commit()
                             conn.close()
-                            st.success("✅ User inserted successfully!")
+                            st.success("User inserted successfully!")
                             log_command(f"Database: Inserted user {name}")
                         except Exception as e:
                             st.error(f"Error inserting user: {e}")
@@ -819,7 +819,7 @@ def sqlite_operations():
                 price = st.number_input("Price:", min_value=0.0, step=0.01)
                 category = st.text_input("Category:")
                 
-                if st.form_submit_button("➕ Insert Product"):
+                if st.form_submit_button("Insert Product"):
                     if name and price:
                         try:
                             conn = sqlite3.connect(db_path)
@@ -828,17 +828,17 @@ def sqlite_operations():
                                          (name, price, category))
                             conn.commit()
                             conn.close()
-                            st.success("✅ Product inserted successfully!")
+                            st.success("Product inserted successfully!")
                             log_command(f"Database: Inserted product {name}")
                         except Exception as e:
                             st.error(f"Error inserting product: {e}")
                     else:
                         st.warning("Please fill in name and price.")
     
-    elif operation == "🔍 Query Data":
+    elif operation == "Query Data":
         table = st.selectbox("Select Table to Query:", ["users", "products", "orders"])
         
-        if st.button("🔍 Query All Data"):
+        if st.button("Query All Data"):
             try:
                 conn = sqlite3.connect(db_path)
                 df = pd.read_sql_query(f"SELECT * FROM {table}", conn)
@@ -856,7 +856,7 @@ def sqlite_operations():
         # Custom query
         custom_query = st.text_area("Custom SQL Query:", placeholder="SELECT * FROM users WHERE name LIKE '%John%'")
         
-        if st.button("🔍 Execute Custom Query"):
+        if st.button("Execute Custom Query"):
             if custom_query:
                 try:
                     conn = sqlite3.connect(db_path)
@@ -875,7 +875,7 @@ def sqlite_operations():
                 st.warning("Please enter a SQL query.")
 
 def mongodb_operations():
-    st.subheader("🗄️ MongoDB Operations")
+    st.subheader("MongoDB Operations")
     
     # MongoDB configuration
     st.write("### MongoDB Configuration")
@@ -883,28 +883,28 @@ def mongodb_operations():
                                placeholder="mongodb://localhost:27017/")
     database_name = st.text_input("Database Name:", value="automation_platform")
     
-    if st.button("🔗 Test MongoDB Connection"):
+    if st.button("Test MongoDB Connection"):
         try:
             client = pymongo.MongoClient(mongodb_uri)
             db = client[database_name]
             # Test connection
             client.admin.command('ping')
-            st.success("✅ MongoDB connection successful!")
+            st.success("MongoDB connection successful!")
             st.session_state.mongodb_client = client
             st.session_state.mongodb_db = db
             log_command("Database: Connected to MongoDB")
         except Exception as e:
-            st.error(f"❌ MongoDB connection failed: {e}")
+            st.error(f"MongoDB connection failed: {e}")
     
     if st.session_state.get('mongodb_client'):
         # MongoDB operations
         operation = st.selectbox("MongoDB Operation:", [
-            "📋 Collections", "➕ Insert Document", "🔍 Query Documents", "✏️ Update Documents", "🗑️ Delete Documents"
+            "Collections", "Insert Document", "Query Documents", "Update Documents", "Delete Documents"
         ])
         
         db = st.session_state.mongodb_db
         
-        if operation == "📋 Collections":
+        if operation == "Collections":
             collections = db.list_collection_names()
             if collections:
                 st.write("### Available Collections:")
@@ -914,7 +914,7 @@ def mongodb_operations():
             else:
                 st.info("No collections found.")
         
-        elif operation == "➕ Insert Document":
+        elif operation == "Insert Document":
             collection_name = st.text_input("Collection Name:", value="users")
             
             # Document input
@@ -922,17 +922,17 @@ def mongodb_operations():
             document_json = st.text_area("Document JSON:", 
                                        value='{"name": "John Doe", "email": "john@example.com", "age": 30}')
             
-            if st.button("➕ Insert Document"):
+            if st.button("Insert Document"):
                 try:
                     document = json.loads(document_json)
                     result = db[collection_name].insert_one(document)
-                    st.success(f"✅ Document inserted with ID: {result.inserted_id}")
+                    st.success(f"Document inserted with ID: {result.inserted_id}")
                     log_command(f"Database: Inserted document in {collection_name}")
                 except Exception as e:
                     st.error(f"Error inserting document: {e}")
 
 def postgresql_operations():
-    st.subheader("🗄️ PostgreSQL Operations")
+    st.subheader("PostgreSQL Operations")
     
     # PostgreSQL configuration
     st.write("### PostgreSQL Configuration")
@@ -947,7 +947,7 @@ def postgresql_operations():
         username = st.text_input("Username:", value="postgres")
         password = st.text_input("Password:", type="password")
     
-    if st.button("🔗 Test PostgreSQL Connection"):
+    if st.button("Test PostgreSQL Connection"):
         try:
             conn = psycopg2.connect(
                 host=host,
@@ -957,24 +957,24 @@ def postgresql_operations():
                 password=password
             )
             conn.close()
-            st.success("✅ PostgreSQL connection successful!")
+            st.success("PostgreSQL connection successful!")
             st.session_state.postgres_config = {
                 'host': host, 'port': port, 'database': database,
                 'user': username, 'password': password
             }
             log_command("Database: Connected to PostgreSQL")
         except Exception as e:
-            st.error(f"❌ PostgreSQL connection failed: {e}")
+            st.error(f"PostgreSQL connection failed: {e}")
 
 def mysql_operations():
-    st.subheader("🗄️ MySQL Operations")
-    st.info("MySQL operations coming soon! 🚧")
+    st.subheader("MySQL Operations")
+    st.info("MySQL operations coming soon!")
 
 def send_confirmation_email(email, name):
     """Send confirmation email"""
     try:
         # This is a placeholder - you'd need to configure SMTP settings
-        st.info(f"📧 Confirmation email would be sent to {email}")
+        st.info(f"Confirmation email would be sent to {email}")
         log_command(f"Email Automation: Sent confirmation to {email}")
     except Exception as e:
         st.error(f"Error sending email: {e}")
@@ -983,7 +983,7 @@ def send_automated_email(smtp_server, smtp_port, sender_email, sender_password, 
     """Send automated email"""
     try:
         # This is a placeholder - you'd need to configure SMTP settings
-        st.info(f"📧 Email would be sent to {recipient}")
+        st.info(f"Email would be sent to {recipient}")
         log_command(f"Email Automation: Sent email to {recipient}")
     except Exception as e:
         st.error(f"Error sending email: {e}")
@@ -991,7 +991,7 @@ def send_automated_email(smtp_server, smtp_port, sender_email, sender_password, 
 # Legacy functions for backward compatibility
 def take_photo():
     st.markdown("""
-    <h3>📸 Take Photo</h3>
+            <h3>Take Photo</h3>
     <script>
     async function capturePhoto() {
         const video = document.createElement("video");
@@ -1016,7 +1016,7 @@ def take_photo():
     """, unsafe_allow_html=True)
 
 def send_email():
-    st.markdown("📧 **Send Email Feature Placeholder**")
+    st.markdown("**Send Email Feature Placeholder**")
     st.info("Use SendGrid API or SMTP for actual implementation.")
 
 def send_photo_email():
@@ -1025,13 +1025,13 @@ def send_photo_email():
 
 def record_video_send_email():
     st.markdown("""
-    🎥 **Record Video** (HTML5 + JS Example - Demo)
+            **Record Video** (HTML5 + JS Example - Demo)
     <video id="recVid" autoplay muted></video><br>
     <button onclick="navigator.mediaDevices.getUserMedia({video:true}).then(s=>{recVid.srcObject=s})">Record</button>
     """, unsafe_allow_html=True)
 
 def send_whatsapp():
-    st.markdown("📲 **Send WhatsApp Message** (Twilio API recommended)")
+    st.markdown("**Send WhatsApp Message** (Twilio API recommended)")
     st.code("twilio.messages.create(from_, to, body='Hello!')", language="python")
 
 def send_sms():
@@ -1040,13 +1040,13 @@ def send_sms():
 
 def show_location():
     st.markdown("""
-    🌐 **Current Location**
+            **Current Location**
     <button onclick="navigator.geolocation.getCurrentPosition(pos => alert(`Lat: ${pos.coords.latitude}, Lon: ${pos.coords.longitude}`))">Get My Location</button>
     """, unsafe_allow_html=True)
 
 def show_map():
     st.markdown("""
-    🗺️ **Google Map Live**
+            **Google Map Live**
     <iframe src="https://maps.google.com/maps?q=India&t=&z=13&ie=UTF8&iwloc=&output=embed"
     width="100%" height="300" style="border:0;"></iframe>
     """, unsafe_allow_html=True)
@@ -1064,11 +1064,11 @@ def show_grocery():
     """, unsafe_allow_html=True)
 
 def fetch_email():
-    st.markdown("📬 **Fetch Last Email from Gmail**")
+    st.markdown("**Fetch Last Email from Gmail**")
     st.info("Use Gmail API with OAuth2 for full access.")
 
 def social_media_post():
-    st.markdown("📣 **Post to Social Media**")
+    st.markdown("**Post to Social Media**")
     st.info("Use Meta Graph API or open new tab with prefilled data.")
 
 def product_tracking():
@@ -1076,7 +1076,7 @@ def product_tracking():
     st.json({"Most Viewed": ["iPhone", "Echo Dot", "MacBook"]})
 
 def ip_location():
-    st.markdown("📍 **Your IP and Location**")
+    st.markdown("**Your IP and Location**")
     if st.button("Get My IP"):
         ip_data = requests.get("https://ipinfo.io").json()
         st.write(ip_data)

@@ -13,66 +13,26 @@ A comprehensive automation platform built with Streamlit that combines Machine L
 - **🐧 Linux & 🪟 Windows**: System automation and management
 - **🐍 Python**: WhatsApp, email, social media, and web scraping automation
 
-## 🚀 Deployment Options
-
-### Option 1: Streamlit Cloud (Recommended)
-
-1. **Fork/Clone** this repository
-2. **Sign up** for [Streamlit Cloud](https://streamlit.io/cloud)
-3. **Connect** your GitHub repository
-4. **Deploy** with one click
-
-**Benefits:**
-- ✅ Free hosting
-- ✅ Automatic deployments
-- ✅ Full Streamlit functionality
-- ✅ No configuration needed
-
-### Option 2: Netlify (Static Version)
-
-1. **Push** your code to GitHub
-2. **Connect** to Netlify
-3. **Deploy** automatically
-
-**Note:** This creates a static version with limited functionality.
-
-### Option 3: Other Platforms
-
-- **Heroku**: `git push heroku main`
-- **Railway**: Connect repository and deploy
-- **Render**: Connect repository and deploy
-
 ## 📋 Prerequisites
 
-```bash
-# Install Python dependencies
-pip install -r requirements.txt
+- Python 3.8 or higher
+- pip package manager
 
-# Run locally
-streamlit run app.py
-```
-
-## 🔧 Configuration Files
-
-- `.streamlit/config.toml` - Streamlit configuration
-- `packages.txt` - System dependencies
-- `setup.sh` - Deployment setup script
-- `netlify.toml` - Netlify configuration
-- `requirements.txt` - Python dependencies
-
-## 🛠️ Local Development
+## 🛠️ Local Development Setup
 
 ```bash
 # Clone the repository
 git clone <your-repo-url>
 cd Menu-based-project
 
-# Install dependencies
+# Install Python dependencies
 pip install -r requirements.txt
 
-# Run the application
+# Run the application locally
 streamlit run app.py
 ```
+
+The application will be available at `http://localhost:8501`
 
 ## 📁 Project Structure
 
@@ -90,15 +50,14 @@ Menu-based-project/
 │   ├── Agentic_ai.py
 │   ├── Full_stack.py
 │   └── Javascript.py
-├── Data/                 # Sample datasets
-├── .streamlit/           # Streamlit configuration
-├── static_index.html     # Static version for Netlify
-└── netlify.toml         # Netlify configuration
+└── Data/                 # Sample datasets
+    ├── 50startups.csv
+    └── Salary-data.csv
 ```
 
 ## 🔐 Security
 
-- Password protection enabled (default: `admin123`)
+- Direct access - no password required
 - Environment variables for sensitive data
 - Secure API key management
 
@@ -127,7 +86,6 @@ This project is licensed under the MIT License.
 For issues and questions:
 - Create an issue on GitHub
 - Check the documentation
-- Review the configuration files
 
 ---
 
